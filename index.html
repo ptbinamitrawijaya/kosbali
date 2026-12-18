@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang='id'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover' />
+    <meta name='theme-color' content='#16a34a' />
+    <link rel='manifest' href='manifest.json' />
+    <link rel='icon' type='image/png' sizes='192x192' href='icon-192.png' />
+    <link rel='apple-touch-icon' href='icon-192.png' />
+    <meta name='mobile-web-app-capable' content='yes' />
+    <meta name='apple-mobile-web-app-capable' content='yes' />
+    <meta name='apple-mobile-web-app-title' content='Kos' />
+    <title>Kos Bina Asri &amp; Bina Lestari</title>
+    <script src='https://cdn.tailwindcss.com'></script>
+    <style type='text/tailwindcss'>
+      @layer components {
+        .inp { @apply w-full mt-1 px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-green-500; }
+        .lbl { @apply text-xs font-semibold text-slate-600 mt-3 block; }
+        .btn { @apply px-4 py-2.5 rounded-xl text-sm font-semibold transition active:scale-95 disabled:opacity-60; }
+        .card { @apply bg-white rounded-2xl p-4 shadow-sm border border-slate-100; }
+      }
+    </style>
+    <style>
+      body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f1f5f9; }
+      @keyframes naikPelan { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes muncul { from { opacity: 0; } to { opacity: 1; } }
+      #publik h1 { animation: muncul 0.6s ease-out both; }
+      #publik section { animation: naikPelan 0.5s ease-out both; }
+      #publik section:nth-child(2) { animation-delay: 0.12s; }
+      #publik section:nth-child(3) { animation-delay: 0.24s; }
+      #publik .card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+      #publik { background: radial-gradient(circle at 15% 10%, rgba(134,239,172,0.55), transparent 45%), radial-gradient(circle at 90% 90%, rgba(16,185,129,0.25), transparent 50%), linear-gradient(160deg, #f0fdf4 0%, #dcfce7 50%, #d1fae5 100%); background-attachment: fixed; }
+      body:has(#publik:not(.hidden)) { background: radial-gradient(circle at 15% 10%, rgba(134,239,172,0.55), transparent 45%), radial-gradient(circle at 90% 90%, rgba(16,185,129,0.25), transparent 50%), linear-gradient(160deg, #f0fdf4 0%, #dcfce7 50%, #d1fae5 100%); min-height: 100vh; background-color: #d1fae5; }
+      html:has(#publik:not(.hidden)) { background-color: #d1fae5; }
+      #publik { background: none !important; }
+      .kaca { background: rgba(255,255,255,0.45); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); border: 1px solid rgba(255,255,255,0.7); box-shadow: 0 8px 32px rgba(22,163,74,0.12); }
+      .kaca.kaca-terisi { background: rgba(191,219,254,0.7); border: 1px solid rgba(59,130,246,0.6); box-shadow: 0 8px 32px rgba(37,99,235,0.18); }
+      #publik button.card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08); }
+      @media (prefers-reduced-motion: reduce) {
+        #publik *, #login * { animation: none !important; transition: none !important; }
+      }
+    </style>
+  </head>
+  <body class='text-slate-800'>
+    <div id='toast' class='fixed top-3 inset-x-0 z-[70] flex flex-col items-center gap-2 pointer-events-none px-4'></div>
+    <div id='modal' class='hidden fixed inset-0 z-50 items-end lg:items-center justify-center'></div>
+    <div id='boot' class='hidden fixed inset-0 z-40 bg-white flex items-center justify-center text-slate-500 text-sm'>Memuat data dari spreadsheet...</div>
+
+    <!-- TAMPILAN PUBLIK: kamar kosong, tanpa login -->
+    <div id='publik' class='hidden min-h-screen w-full max-w-5xl mx-auto px-4 py-8 lg:py-12'></div>
+    <!-- Ikon kecil untuk membuka login (disembunyikan setelah login) -->
+    <button id='ikonLogin' onclick='bukaLogin()' class='fixed top-5 right-6 lg:right-16 z-40 w-9 h-9 rounded-xl bg-white/80 text-slate-400 flex items-center justify-center shadow'></button>
+
+    <!-- LOGIN -->
+    <div id='login' class='hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-green-600 to-emerald-800'>
+      <div class='w-full max-w-sm mx-auto text-left bg-white rounded-3xl p-6 shadow-2xl'>
+        <div class='flex items-center gap-3'>
+          <div id='logoL' class='w-14 h-14 rounded-2xl bg-green-100 text-green-700 flex items-center justify-center shrink-0'></div>
+          <div class='min-w-0'>
+            <h1 id='loginNama' class='text-2xl font-black'>Welcome</h1>
+            <p class='text-sm text-slate-500'>kos & stay in bali</p>
+          </div>
+        </div>
+        <div id='loginWarn' class='hidden mt-3 text-xs bg-amber-50 text-amber-800 rounded-xl p-3'>API_URL belum diisi. Ikuti langkah pemasangan di Code.gs, lalu tempel URL web app ke js/config.js.</div>
+        <div id='loginErr' class='hidden mt-3 text-sm bg-red-50 text-red-700 rounded-xl p-3'></div>
+        <label class='lbl'>User</label>
+        <input id='loginUser' class='inp' autocomplete='username' autocapitalize='none' autocorrect='off' />
+        <label class='lbl'>Password</label>
+        <input id='loginPass' type='password' class='inp' autocomplete='current-password' />
+        <button id='btnMasuk' onclick='masuk()' class='btn w-full bg-green-600 text-white mt-5 py-3'>Masuk</button>
+        <button onclick='kembaliPublik()' class='btn w-full text-slate-500 mt-2'>Kembali ke daftar kamar</button>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div id='app' class='hidden'>
+      <aside class='hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col bg-white border-r border-slate-100 p-4 z-30'>
+        <div class='flex items-center gap-3 px-2 py-3'>
+          <div id='logoS' class='w-10 h-10 rounded-xl bg-green-600 text-white flex items-center justify-center shrink-0'></div>
+          <div class='min-w-0 hidden'><b id='sNama' class='block truncate'></b><span id='sSub' class='text-xs text-slate-500 block truncate'></span></div>
+        </div>
+        <nav id='navS' class='mt-4 space-y-1'></nav>
+        <div class='mt-auto'>
+          <div id='syncS' class='px-3 py-2 text-slate-500'></div>
+          <button onclick='bukaAkun()' class='btn w-full bg-slate-100 flex items-center gap-2 justify-center'><span id='icAkunS'></span><span id='sUser' class='truncate'></span></button>
+        </div>
+      </aside>
+
+      <header class='lg:hidden sticky top-0 z-30 bg-green-600 text-white px-4 py-3 flex items-center justify-between'>
+        <div id='logoH' class='w-10 h-10 rounded-xl bg-white text-green-600 flex items-center justify-center shrink-0'></div><div class='min-w-0 hidden'><b id='hNama' class='block truncate text-lg leading-tight'></b><span id='hSub' class='text-xs text-green-100'></span></div>
+        <div class='flex items-center gap-3'>
+          <span id='syncH'></span>
+          <button onclick='bukaAkun()' id='icAkunH' class='w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center'></button>
+        </div>
+      </header>
+
+      <main class='lg:ml-64 px-4 py-4 lg:px-10 lg:py-8 pb-28 lg:pb-10'>
+        <div class='mx-auto w-full max-w-xl lg:max-w-6xl'>
+          <!-- Isi tiap halaman dipasang otomatis dari js/page-*.js (lihat router.js) -->
+          <div id='halaman'></div>
+        </div>
+      </main>
+
+      <nav id='navB' class='lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-5 pb-[env(safe-area-inset-bottom)]'></nav>
+    </div>
+
+    <!-- Urutan pemuatan penting: config -> util -> state -> api -> page-* -> akun -> router -->
+    <script src='js/config.js'></script>
+    <script src='js/util.js'></script>
+    <script src='js/state.js'></script>
+    <script src='js/api.js'></script>
+    <script src='js/publik.js'></script>
+    <script src='js/daftar.js'></script>
+    <script src='js/page-beranda.js'></script>
+    <script src='js/page-kamar.js'></script>
+    <script src='js/page-kos.js'></script>
+    <script src='js/page-fasilitas.js'></script>
+    <script src='js/page-calon.js'></script>
+    <script src='js/page-penyewa.js'></script>
+    <script src='js/page-database.js'></script>
+    <script src='js/page-pendapatan.js'></script>
+    <script src='js/page-tagihan.js'></script>
+    <script src='js/page-keluar.js'></script>
+    <script src='js/akun.js'></script>
+    <script src='js/router.js'></script>
+  <script>
+    // Daftarkan service worker agar aplikasi bisa dipasang di layar utama (hanya di http/https)
+    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    }
+  </script>
+  </body>
+</html>

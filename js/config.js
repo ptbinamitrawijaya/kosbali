@@ -1,7 +1,7 @@
 /* ===== PENGATURAN ===== */
 // Tempel URL web app Apps Script (berakhiran /exec) di sini:
 const API_URL =
-  "https://script.google.com/macros/s/AKfycbzfdnnx4Do96Lg5xljpsRjIuWxEp_UXCMSTNXzeylpznpFnODjbNW-lcBz4_sm00gLO/exec";
+  "https://script.google.com/macros/s/AKfycbxX6YQUVuo9ZYckmUL9juQcvjB0AWA-fikCxvCwnuysiOhvgIGQP55x0BQw_d08V3yrCg/exec";
 
 const BLN = [
   "",
